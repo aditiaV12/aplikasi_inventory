@@ -4,10 +4,13 @@
 @section('breadcrumb', 'Dashboard')
 
 @section('header_actions')
-    <a href="{{ Route::has('transactions.create') ? route('transactions.create') : '#' }}"
-        class="inline-flex items-center gap-1.5 rounded-xl bg-[#164b3b] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#10382c] active:scale-[0.99]">
+    <button
+        type="button"
+        data-open-modal="movement-modal"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#164b3b] px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-[#10382c] active:scale-[0.99]"
+    >
         <span>+ Catat pergerakan</span>
-    </a>
+    </button>
 @endsection
 
 @section('content')
@@ -50,6 +53,23 @@
             ['name' => 'Tinta Printer Hitam',  'category' => 'Elektronik', 'current_stock' => 5,  'min_stock' => 15, 'unit' => 'unit'],
         ]);
     @endphp
+
+    {{-- Flash Message Sukses --}}
+    @if (session('success'))
+        <div class="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            <div class="flex items-center gap-2">
+                <span class="size-2 rounded-full bg-emerald-500"></span>
+                <span>{{ session('success') }}</span>
+            </div>
+            <button
+                type="button"
+                onclick="this.parentElement.remove()"
+                class="cursor-pointer text-xs font-semibold text-emerald-700 hover:underline"
+            >
+                Tutup
+            </button>
+        </div>
+    @endif
 
     {{-- Greeting Header --}}
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -215,6 +235,12 @@
         title="Inventaris terkendali, bisnis terus berjalan."
         description="Catat pergerakan barang hari ini untuk menjaga stok selalu akurat."
         action-label="+ Catat pergerakan"
-        :action-href="Route::has('transactions.create') ? route('transactions.create') : '#'"
+        action-href="#catat-pergerakan"
+    />
+
+    {{-- Modal Catat Pergerakan Stok --}}
+    <x-transactions.movement-modal
+        :products="$products ?? collect()"
+        :partners="$partners ?? collect()"
     />
 @endsection

@@ -1,6 +1,10 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryWebController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProductWebController;
+use App\Http\Controllers\StockTransactionWebController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -20,7 +24,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-    return view('dashboard.index');
-})->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/transactions', [StockTransactionWebController::class, 'store'])->name('transactions.store');
+
+    Route::get('/products/export', [ProductWebController::class, 'export'])->name('products.export');
+    Route::resource('products', ProductWebController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::resource('categories', CategoryWebController::class)->only(['index', 'store', 'update', 'destroy']);
 });
