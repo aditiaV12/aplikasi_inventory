@@ -171,6 +171,16 @@
                     </a>
                     @endcan
 
+                    <a href="{{ route('notifications.index') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {{ request()->routeIs('notifications.*') ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/10' : 'text-emerald-50/75 hover:bg-white/10 hover:text-white' }}">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                        </svg>
+                        <span>Notifikasi</span>
+                    </a>
+
                     @if ($userRole === 'admin')
                         <a href="{{ Route::has('users.index') ? route('users.index') : '#' }}"
                             class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {{ request()->routeIs('users.*') ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/10' : 'text-emerald-50/75 hover:bg-white/10 hover:text-white' }}">
@@ -273,6 +283,8 @@
                     <span>@yield('header_date', $todayLabel)</span>
                 </span>
 
+                <x-notifications.bell :notifications="$topbarNotifications" :timezone="$inventorySettings->timezone()" />
+
                 @yield('header_actions')
             </div>
         </header>
@@ -366,6 +378,51 @@
             masterToggle.setAttribute('aria-expanded', String(willOpen));
         });
 
+        // Panel notifikasi
+        const notificationMenu = document.getElementById('notificationMenu');
+        const notificationToggle = document.getElementById('toggleNotifications');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const notificationTabs = notificationPanel.querySelectorAll('[data-notification-tab]');
+
+        function setNotificationPanel(open) {
+            notificationPanel.classList.toggle('hidden', !open);
+            notificationToggle.setAttribute('aria-expanded', String(open));
+        }
+
+        notificationToggle.addEventListener('click', () => {
+            setNotificationPanel(notificationPanel.classList.contains('hidden'));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!notificationMenu.contains(event.target)) setNotificationPanel(false);
+        });
+
+        notificationTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const unreadOnly = tab.dataset.notificationTab === 'unread';
+                let visible = 0;
+
+                notificationPanel.querySelectorAll('[data-notification-read]').forEach((item) => {
+                    const show = !unreadOnly || item.dataset.notificationRead === '0';
+                    item.classList.toggle('hidden', !show);
+                    if (show) visible++;
+                });
+
+                notificationPanel.querySelector('[data-notification-empty]').classList.toggle('hidden', visible > 0);
+
+                notificationTabs.forEach((other) => {
+                    const active = other === tab;
+                    other.setAttribute('aria-pressed', String(active));
+                    other.classList.toggle('border-[#164b3b]', active);
+                    other.classList.toggle('text-[#164b3b]', active);
+                    other.classList.toggle('font-semibold', active);
+                    other.classList.toggle('border-transparent', !active);
+                    other.classList.toggle('text-[#5c6862]', !active);
+                    other.classList.toggle('font-medium', !active);
+                });
+            });
+        });
+
         // Modal Pusat Bantuan
         const helpModal = document.getElementById('helpModal');
         const openHelpBtn = document.getElementById('openHelpModal');
@@ -386,6 +443,7 @@
             if (event.key === 'Escape') {
                 setSidebar(false);
                 setHelpModal(false);
+                setNotificationPanel(false);
             }
         });
     </script>

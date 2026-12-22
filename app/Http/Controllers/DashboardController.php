@@ -93,9 +93,10 @@ class DashboardController extends Controller
                 ];
             });
 
+        $lowStockTotal = Product::lowStock()->count();
+
         $lowStockItems = Product::with('category:id,name')
-            ->where('is_active', true)
-            ->whereColumn('stock', '<=', 'min_stock')
+            ->lowStock()
             ->orderByRaw('(min_stock - stock) DESC')
             ->limit(5)
             ->get()
@@ -130,6 +131,7 @@ class DashboardController extends Controller
             'stats',
             'recentActivities',
             'lowStockItems',
+            'lowStockTotal',
             'now',
             'lastUpdated',
             'products',

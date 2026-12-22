@@ -20,9 +20,11 @@ class CategoryWebController extends Controller
         $categories = Category::query()
             ->withCount('products')
             ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'ilike', "%{$search}%")
-                        ->orWhere('description', 'ilike', "%{$search}%");
+                $term = $this->likeTerm($search);
+
+                $query->where(function ($q) use ($term) {
+                    $q->where('name', 'ilike', $term)
+                        ->orWhere('description', 'ilike', $term);
                 });
             })
             ->when($status === 'active', fn ($query) => $query->where('is_active', true))

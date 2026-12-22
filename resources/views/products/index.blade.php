@@ -121,7 +121,7 @@
                         type="text"
                         name="search"
                         value="{{ request('search') }}"
-                        placeholder="Cari nama barang atau SKU..."
+                        placeholder="Cari nama, SKU, atau barcode..."
                         class="w-full rounded-xl border border-[#dce1d8] bg-white py-2 pr-3 pl-9 text-sm text-[#1a2b23] placeholder:text-[#98a29d] focus:border-[#164b3b] focus:outline-none focus:ring-2 focus:ring-[#164b3b]/15"
                     >
                 </div>
@@ -129,12 +129,12 @@
                 <select
                     name="category_id"
                     onchange="this.form.submit()"
-                    class="rounded-xl border border-[#dce1d8] bg-white px-3.5 py-2 text-sm text-[#1a2b23] focus:border-[#164b3b] focus:outline-none focus:ring-2 focus:ring-[#164b3b]/15"
+                    class="rounded-xl border border-[#dce1d8] bg-white py-2 pr-9 pl-3.5 text-sm text-[#1a2b23] focus:border-[#164b3b] focus:outline-none focus:ring-2 focus:ring-[#164b3b]/15"
                 >
                     <option value="">Semua kategori</option>
-                    @foreach ($categories as $category)
+                    @foreach ($filterCategories as $category)
                         <option value="{{ $category->id }}" @selected((string) request('category_id') === (string) $category->id)>
-                            {{ $category->name }}
+                            {{ $category->name }}{{ $category->is_active ? '' : ' (nonaktif)' }}
                         </option>
                     @endforeach
                 </select>
@@ -219,7 +219,7 @@
                                             Nonaktif
                                         </span>
                                     @elseif ($isLowStock)
-                                        <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200 ring-inset">
+                                        <span class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 ring-inset">
                                             Low stock
                                         </span>
                                     @else

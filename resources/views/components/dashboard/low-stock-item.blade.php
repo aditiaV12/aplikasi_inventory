@@ -24,7 +24,6 @@
     $isCritical = $current <= 0 || $ratio <= 0.35;
 
     $barColor = $isCritical ? 'bg-rose-500' : 'bg-amber-500';
-    $badgeVariant = $isCritical ? 'danger' : 'warning';
 @endphp
 
 <li class="px-6 py-4 transition hover:bg-[#f8f8f4]/70">
@@ -39,7 +38,7 @@
                     </p>
                 </div>
 
-                <x-ui.badge :variant="$badgeVariant" class="shrink-0 tabular-nums">
+                <x-ui.badge variant="danger" class="shrink-0 tabular-nums">
                     {{ $formattedCurrent }} left
                 </x-ui.badge>
             </div>

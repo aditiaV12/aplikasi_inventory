@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CategoryWebController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PartnerWebController;
 use App\Http\Controllers\ProductWebController;
 use App\Http\Controllers\SettingController;
@@ -35,6 +36,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('categories', CategoryWebController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::resource('partners', PartnerWebController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::middleware('can:manage-settings')->group(function () {
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

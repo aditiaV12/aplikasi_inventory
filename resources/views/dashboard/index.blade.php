@@ -158,44 +158,16 @@
         </x-dashboard.stat-card>
     </div>
 
-    {{-- Grid Utama: Recent Activities & Low Stock Alert --}}
+    {{-- Grid Utama: Low Stock Alert & Recent Activities --}}
     <div class="mt-6 grid gap-6 xl:grid-cols-12">
-        <x-dashboard.section-card
-            class="xl:col-span-7"
-            title="Recent Activities"
-            subtitle="Pergerakan terbaru di gudang Anda."
-            action-label="Lihat semua"
-            :action-href="Route::has('transactions.index') ? route('transactions.index') : '#'"
-        >
-            @if ($activities->isNotEmpty())
-                <ul class="divide-y divide-[#eff1ec]">
-                    @foreach ($activities as $activity)
-                        <x-dashboard.activity-item
-                            :type="data_get($activity, 'type', 'in')"
-                            :title="data_get($activity, 'title', '-')"
-                            :actor="data_get($activity, 'actor')"
-                            :reference="data_get($activity, 'reference')"
-                            :quantity="data_get($activity, 'quantity', 0)"
-                            :unit="data_get($activity, 'unit', 'unit')"
-                            :time="data_get($activity, 'time')"
-                        />
-                    @endforeach
-                </ul>
-            @else
-                <div class="px-6 py-12 text-center text-sm text-[#5c6862]">
-                    Belum ada pergerakan stok tercatat.
-                </div>
-            @endif
-        </x-dashboard.section-card>
-
         <x-dashboard.section-card
             class="xl:col-span-5"
             title="Low Stock Alert"
             subtitle="Segera restok agar operasional tetap lancar."
         >
             <x-slot:badge>
-                <x-ui.badge variant="warning" :dot="true">
-                    {{ $lowStocks->count() }} items
+                <x-ui.badge :variant="$lowStockTotal > 0 ? 'danger' : 'success'" :dot="true">
+                    {{ number_format($lowStockTotal, 0, ',', '.') }} items
                 </x-ui.badge>
             </x-slot:badge>
 
@@ -225,6 +197,34 @@
                     <span aria-hidden="true">&rarr;</span>
                 </a>
             </x-slot:footer>
+        </x-dashboard.section-card>
+
+        <x-dashboard.section-card
+            class="xl:col-span-7"
+            title="Recent Activities"
+            subtitle="Pergerakan terbaru di gudang Anda."
+            action-label="Lihat semua"
+            :action-href="Route::has('transactions.index') ? route('transactions.index') : '#'"
+        >
+            @if ($activities->isNotEmpty())
+                <ul class="divide-y divide-[#eff1ec]">
+                    @foreach ($activities as $activity)
+                        <x-dashboard.activity-item
+                            :type="data_get($activity, 'type', 'in')"
+                            :title="data_get($activity, 'title', '-')"
+                            :actor="data_get($activity, 'actor')"
+                            :reference="data_get($activity, 'reference')"
+                            :quantity="data_get($activity, 'quantity', 0)"
+                            :unit="data_get($activity, 'unit', 'unit')"
+                            :time="data_get($activity, 'time')"
+                        />
+                    @endforeach
+                </ul>
+            @else
+                <div class="px-6 py-12 text-center text-sm text-[#5c6862]">
+                    Belum ada pergerakan stok tercatat.
+                </div>
+            @endif
         </x-dashboard.section-card>
     </div>
 

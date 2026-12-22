@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\InventorySettings;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -28,7 +29,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => $user->role === UserRole::Admin);
 
         View::composer('layouts.app', function ($view) {
-            $view->with('inventorySettings', app(InventorySettings::class));
+            $user = auth()->user();
+
+            $view->with([
+                'inventorySettings' => app(InventorySettings::class),
+                'topbarNotifications' => $user
+                    ? app(NotificationService::class)->forUser($user)
+                    : collect(),
+            ]);
         });
     }
 }

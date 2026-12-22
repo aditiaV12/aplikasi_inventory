@@ -34,12 +34,12 @@ class ProductWebController extends Controller
 
         $products = $query->paginate(8)->withQueryString();
         $categories = Category::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        // Filter memuat semua kategori: barang lama bisa saja berada di kategori yang sudah nonaktif
+        $filterCategories = Category::orderBy('name')->get(['id', 'name', 'is_active']);
 
         $summary = [
             'total' => Product::count(),
-            'low_stock' => Product::where('is_active', true)
-                ->whereColumn('stock', '<=', 'min_stock')
-                ->count(),
+            'low_stock' => Product::lowStock()->count(),
             'categories' => $categories->count(),
         ];
 
@@ -51,6 +51,7 @@ class ProductWebController extends Controller
         return view('products.index', [
             'products' => $products,
             'categories' => $categories,
+            'filterCategories' => $filterCategories,
             'summary' => $summary,
             'lastSynced' => $lastSynced,
             'settings' => $this->settings,
@@ -253,7 +254,7 @@ class ProductWebController extends Controller
         return Product::query()
             ->when($request->filled('search'), function (Builder $q) use ($request) {
                 $raw = trim((string) $request->search);
-                $term = "%{$raw}%";
+                $term = $this->likeTerm($raw);
 
                 $q->where(function (Builder $sub) use ($term, $raw) {
                     $sub->where('name', 'ilike', $term)
@@ -266,8 +267,6 @@ class ProductWebController extends Controller
                 });
             })
             ->when($request->filled('category_id'), fn (Builder $q) => $q->where('category_id', $request->integer('category_id')))
-            ->when($request->input('filter') === 'low_stock', fn (Builder $q) => $q
-                ->where('is_active', true)
-                ->whereColumn('stock', '<=', 'min_stock'));
+            ->when($request->input('filter') === 'low_stock', fn (Builder $q) => $q->lowStock());
     }
 }
