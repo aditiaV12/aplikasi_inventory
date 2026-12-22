@@ -153,7 +153,7 @@
                                     data-type="{{ $pType }}"
                                     @selected($selectedPartnerId === (string) $partner->id)
                                 >
-                                    {{ $partner->name }} ({{ $partner->code }} · {{ $pType }})
+                                    {{ $partner->name }} ({{ $partner->code }} · {{ $partner->type->label() }})
                                 </option>
                             @endforeach
                         </select>
