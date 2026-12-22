@@ -4,6 +4,10 @@
 ])
 
 @php
+    $settings = app(\App\Services\InventorySettings::class);
+    $defaultUnit = $settings->get('default_unit');
+    $defaultMinStock = $settings->get('default_min_stock');
+
     $storeUrl = route('products.store');
     $productErrors = $errors->getBag('product');
     $hasErrors = $productErrors->any();
@@ -99,7 +103,7 @@
                     <div class="sm:text-right">
                         <span class="block text-[#5c6862]">Harga Rata-rata (avg_unit_cost)</span>
                         <strong data-display-avg-cost class="text-sm font-bold text-[#1a2b23]">
-                            Rp {{ number_format((float) $editCurrentAvgCost, 0, ',', '.') }}
+                            {{ $settings->formatPrice($editCurrentAvgCost) }}
                         </strong>
                     </div>
                 </div>
@@ -178,7 +182,7 @@
                             name="unit"
                             list="{{ $id }}-unit-options"
                             data-field="unit"
-                            value="{{ $hasErrors ? old('unit', 'unit') : 'unit' }}"
+                            value="{{ $hasErrors ? old('unit', $defaultUnit) : $defaultUnit }}"
                             maxlength="30"
                             required
                             placeholder="unit, pcs, box, rim..."
@@ -242,7 +246,7 @@
                             min="0"
                             name="min_stock"
                             data-field="min_stock"
-                            value="{{ $hasErrors ? old('min_stock', 0) : 0 }}"
+                            value="{{ $hasErrors ? old('min_stock', $defaultMinStock) : $defaultMinStock }}"
                             required
                             class="w-full rounded-lg border border-[#dce1d8] bg-white px-3 py-1.5 text-sm text-[#1a2b23] focus:border-[#164b3b] focus:outline-none focus:ring-2 focus:ring-[#164b3b]/15"
                         >
@@ -410,10 +414,10 @@
         field('name').value = '';
         field('sku').value = '';
         field('category_id').value = '';
-        field('unit').value = 'unit';
+        field('unit').value = @json($defaultUnit);
         field('barcode').value = '';
         field('rack_location').value = '';
-        field('min_stock').value = '0';
+        field('min_stock').value = @json((string) $defaultMinStock);
         field('target_stock').value = '';
         field('opening_stock').value = '';
         field('opening_unit_cost').value = '';

@@ -15,8 +15,7 @@
 
 @section('content')
     @php
-        $nowWib = \Carbon\Carbon::now('Asia/Jakarta');
-        $hour = (int) $nowWib->format('H');
+        $hour = (int) $now->format('H');
         $greeting = match (true) {
             $hour >= 4 && $hour < 11 => 'Selamat pagi',
             $hour >= 11 && $hour < 15 => 'Selamat siang',
@@ -25,7 +24,7 @@
         };
 
         $firstName = \Illuminate\Support\Str::before(auth()->user()?->name ?? 'Pengguna', ' ');
-        $updatedLabel = $lastUpdated ?? 'hari ini, ' . $nowWib->format('H:i') . ' WIB';
+        $updatedLabel = $lastUpdated;
 
         // Preview data sementara — otomatis terganti saat DashboardController mengirim variabel asli
         $kpi = $stats ?? [

@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Services\InventorySettings;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(InventorySettings::class);
     }
 
     /**
@@ -19,6 +24,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Sesuai pemetaan otoritas: Petugas tidak memiliki akses ke konfigurasi sistem
+        Gate::define('manage-settings', fn (User $user) => $user->role === UserRole::Admin);
+
+        View::composer('layouts.app', function ($view) {
+            $view->with('inventorySettings', app(InventorySettings::class));
+        });
     }
 }

@@ -13,7 +13,7 @@
     $selectedType = old('type', 'in');
     $selectedActionMode = old('action_mode', 'post');
     $selectedPartnerId = (string) old('partner_id', '');
-    $transactionDate = old('transaction_date', \Carbon\Carbon::now('Asia/Jakarta')->toDateString());
+    $transactionDate = old('transaction_date', app(\App\Services\InventorySettings::class)->now()->toDateString());
     $idempotencyKey = old('idempotency_key', (string) \Illuminate\Support\Str::uuid());
 
     $initialItems = old('items', [

@@ -17,11 +17,11 @@
     @php
         $user = auth()->user();
         $userName = $user?->name ?? 'Pengguna';
-        $userRole = $user?->role ?? 'petugas';
+        $userRole = $user?->role?->value ?? 'petugas';
         $roleLabel = $userRole === 'admin' ? 'Administrator' : 'Petugas Gudang';
         $userInitial = mb_strtoupper(mb_substr($userName, 0, 1));
         $isMasterActive = request()->routeIs('products.*', 'categories.*', 'partners.*');
-        $todayLabel = \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y');
+        $todayLabel = $inventorySettings->now()->locale('id')->translatedFormat('d F Y');
     @endphp
 
     {{-- Backdrop mobile --}}
@@ -159,7 +159,8 @@
                 </p>
 
                 <div class="space-y-1">
-                    <a href="{{ Route::has('settings.index') ? route('settings.index') : '#' }}"
+                    @can('manage-settings')
+                    <a href="{{ route('settings.index') }}"
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition {{ request()->routeIs('settings.*') ? 'bg-white/15 text-white shadow-sm ring-1 ring-white/10' : 'text-emerald-50/75 hover:bg-white/10 hover:text-white' }}">
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -168,6 +169,7 @@
                         </svg>
                         <span>Settings</span>
                     </a>
+                    @endcan
 
                     @if ($userRole === 'admin')
                         <a href="{{ Route::has('users.index') ? route('users.index') : '#' }}"
@@ -314,7 +316,7 @@
         <footer
             class="flex flex-wrap items-center justify-between gap-2 border-t border-[#e0e3dd] px-4 py-4 text-xs text-[#8b948e] sm:px-6 lg:px-8">
             <span>&copy;2026 eGudang Inventory Management</span>
-            <span>Workspace Operasional</span>
+            <span>{{ $inventorySettings->get('warehouse_name') }}</span>
         </footer>
     </div>
 

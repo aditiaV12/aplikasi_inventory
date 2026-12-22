@@ -207,7 +207,7 @@
                                 {{ $product->category?->name ?? '-' }}
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 text-right font-medium text-[#1a2b23]">
-                                Rp {{ number_format((float) $product->avg_unit_cost, 0, ',', '.') }}
+                                {{ $settings->formatPrice($product->avg_unit_cost) }}
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5">
                                 <div class="flex items-center gap-2.5">

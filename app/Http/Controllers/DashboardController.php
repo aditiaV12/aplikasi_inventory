@@ -10,19 +10,20 @@ use App\Models\Partner;
 use App\Models\Product;
 use App\Models\StockTransaction;
 use App\Models\StockTransactionItem;
+use App\Services\InventorySettings;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(InventorySettings $settings): View
     {
-        $nowWib = Carbon::now('Asia/Jakarta');
-        $monthStart = $nowWib->copy()->startOfMonth();
-        $monthEnd = $nowWib->copy()->endOfMonth();
-        $prevMonthStart = $nowWib->copy()->subMonthNoOverflow()->startOfMonth();
-        $prevMonthEnd = $nowWib->copy()->subMonthNoOverflow()->endOfMonth();
+        $now = $settings->now();
+        $monthStart = $now->copy()->startOfMonth();
+        $monthEnd = $now->copy()->endOfMonth();
+        $prevMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth();
+        $prevMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth();
 
         $totalItems = Product::where('is_active', true)->count();
         $newItemsThisMonth = Product::where('is_active', true)
@@ -61,7 +62,7 @@ class DashboardController extends Controller
             ->orderByDesc('stock_transaction_items.id')
             ->limit(5)
             ->get()
-            ->map(function (StockTransactionItem $item) use ($nowWib) {
+            ->map(function (StockTransactionItem $item) use ($now, $settings) {
                 $trx = $item->transaction;
                 $direction = $item->direction instanceof ItemDirection ? $item->direction->value : $item->direction;
                 $type = $trx->type instanceof TransactionType ? $trx->type : TransactionType::from($trx->type);
@@ -73,17 +74,17 @@ class DashboardController extends Controller
                     default => $direction === 'in' ? 'Stok masuk' : 'Stok keluar',
                 };
 
-                $timestamp = ($trx->posted_at ?? $item->created_at)?->timezone('Asia/Jakarta');
+                $timestamp = ($trx->posted_at ?? $item->created_at)?->timezone($settings->timezone());
                 $timeLabel = '-';
                 if ($timestamp) {
-                    $timeLabel = $timestamp->isSameDay($nowWib)
+                    $timeLabel = $timestamp->isSameDay($now)
                         ? $timestamp->format('H:i')
                         : $timestamp->format('d M, H:i');
                 }
 
                 return [
                     'type' => $direction,
-                    'title' => "{$prefix} " . ($item->product?->name ?? 'Produk'),
+                    'title' => "{$prefix} ".($item->product?->name ?? 'Produk'),
                     'actor' => $trx->poster?->name ?? $trx->user?->name ?? '-',
                     'reference' => $trx->reference_no ?: $trx->code,
                     'quantity' => $this->toCleanNumeric($item->quantity),
@@ -112,9 +113,9 @@ class DashboardController extends Controller
         $latestPostedAt = StockTransaction::where('status', TransactionStatus::Posted->value)
             ->max('posted_at');
 
-        $lastUpdated = $latestPostedAt
-            ? Carbon::parse($latestPostedAt)->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
-            : 'hari ini, ' . $nowWib->format('H:i') . ' WIB';
+        $lastUpdated = ($latestPostedAt
+            ? Carbon::parse($latestPostedAt)->timezone($settings->timezone())->format('d M Y, H:i')
+            : 'hari ini, '.$now->format('H:i')).' '.$settings->timezoneLabel();
 
         // Data untuk dropdown di modal Catat Pergerakan
         $products = Product::where('is_active', true)
@@ -129,6 +130,7 @@ class DashboardController extends Controller
             'stats',
             'recentActivities',
             'lowStockItems',
+            'now',
             'lastUpdated',
             'products',
             'partners'
@@ -158,7 +160,7 @@ class DashboardController extends Controller
         $percent = (($current - $previous) / $previous) * 100;
         $sign = $percent > 0 ? '+' : '';
 
-        return $sign . number_format($percent, 1, ',', '.') . '% dari bulan lalu';
+        return $sign.number_format($percent, 1, ',', '.').'% dari bulan lalu';
     }
 
     private function formatNumber(float $value): string

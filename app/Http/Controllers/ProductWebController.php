@@ -8,6 +8,7 @@ use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockTransaction;
+use App\Services\InventorySettings;
 use App\Services\StockTransactionService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductWebController extends Controller
 {
+    public function __construct(private InventorySettings $settings) {}
+
     public function index(Request $request): View
     {
         $query = $this->filteredQuery($request)
@@ -41,11 +44,17 @@ class ProductWebController extends Controller
         ];
 
         $latestUpdated = Product::max('updated_at');
-        $lastSynced = $latestUpdated
-            ? Carbon::parse($latestUpdated)->timezone('Asia/Jakarta')->format('H:i') . ' WIB'
-            : Carbon::now('Asia/Jakarta')->format('H:i') . ' WIB';
+        $lastSynced = ($latestUpdated
+            ? Carbon::parse($latestUpdated)->timezone($this->settings->timezone())->format('d M Y, H:i')
+            : 'hari ini, '.$this->settings->now()->format('H:i')).' '.$this->settings->timezoneLabel();
 
-        return view('products.index', compact('products', 'categories', 'summary', 'lastSynced'));
+        return view('products.index', [
+            'products' => $products,
+            'categories' => $categories,
+            'summary' => $summary,
+            'lastSynced' => $lastSynced,
+            'settings' => $this->settings,
+        ]);
     }
 
     public function store(Request $request, StockTransactionService $stockService): RedirectResponse
@@ -105,7 +114,7 @@ class ProductWebController extends Controller
                     'code' => $stockService->generateCode(TransactionType::Opening),
                     'type' => TransactionType::Opening,
                     'status' => TransactionStatus::Draft,
-                    'transaction_date' => Carbon::now('Asia/Jakarta')->toDateString(),
+                    'transaction_date' => $this->settings->now()->toDateString(),
                     'user_id' => $request->user()->id,
                     'notes' => "Stok awal saat registrasi barang {$product->sku}",
                 ]);
@@ -192,7 +201,7 @@ class ProductWebController extends Controller
             ->orderBy('id')
             ->get();
 
-        $filename = 'master-data-barang-' . Carbon::now('Asia/Jakarta')->format('Ymd-His') . '.csv';
+        $filename = 'master-data-barang-'.$this->settings->now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $handle = fopen('php://output', 'w');
@@ -220,7 +229,7 @@ class ProductWebController extends Controller
                     : ((float) $item->stock <= (float) $item->min_stock ? 'Low stock' : 'Tersedia');
 
                 fputcsv($handle, [
-                    'ITM-' . str_pad((string) $item->id, 3, '0', STR_PAD_LEFT),
+                    'ITM-'.str_pad((string) $item->id, 3, '0', STR_PAD_LEFT),
                     $item->sku,
                     $item->barcode ?? '',
                     $item->name,

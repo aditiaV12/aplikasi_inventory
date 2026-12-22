@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Services\InventorySettings;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\View\View;
 
 class CategoryWebController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, InventorySettings $settings): View
     {
         $search = $request->string('search')->trim()->toString();
         $status = $request->string('status')->toString();
@@ -40,9 +41,9 @@ class CategoryWebController extends Controller
         ];
 
         $latestUpdatedAt = Category::max('updated_at');
-        $lastSynced = $latestUpdatedAt
-            ? Carbon::parse($latestUpdatedAt)->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB'
-            : 'hari ini, ' . Carbon::now('Asia/Jakarta')->format('H:i') . ' WIB';
+        $lastSynced = ($latestUpdatedAt
+            ? Carbon::parse($latestUpdatedAt)->timezone($settings->timezone())->format('d M Y, H:i')
+            : 'hari ini, '.$settings->now()->format('H:i')).' '.$settings->timezoneLabel();
 
         return view('categories.index', compact('categories', 'summary', 'lastSynced'));
     }
